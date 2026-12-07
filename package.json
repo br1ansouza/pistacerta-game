@@ -30,9 +30,9 @@
     "motion": "^14.14.0",
     "@untitledui/icons": "^0.0.23",
     "react": "^19.3.1",
-    "react-aria-components": "^1.22.1",
+    "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "tailwindcss-animate": "^1.0.7",
     "tailwindcss-react-aria-components": "^2.2.0",
     "zod": "^4.6.7"

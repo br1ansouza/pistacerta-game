@@ -1,4 +1,4 @@
-import { buildChoices, type RoundChoice } from '@/domain/round/choices';
+import { buildChoices, isChoiceOf, type RoundChoice } from '@/domain/round/choices';
 import { pickFromDeck } from '@/domain/round/deck';
 import type { GameMode } from '@/domain/round/round.types';
 import type { VehicleIdentity } from '@/domain/vehicle/safe-vehicle';
@@ -114,7 +114,7 @@ export async function revealVehicleStatic(
 
   return {
     identity: await unseal(entry),
-    correct: choiceId === null ? null : choiceId === entry.slug,
+    correct: choiceId === null ? null : isChoiceOf(choiceId, entry),
   };
 }
 

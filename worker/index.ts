@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { buildChoices } from '@/domain/round/choices';
+import { buildChoices, isChoiceOf } from '@/domain/round/choices';
 import { pickFromDeck } from '@/domain/round/deck';
 import { describeVehicle, toSafeVehicle, toVehicleIdentity } from '@/domain/vehicle/safe-vehicle';
 import { VEHICLES } from '@/generated/vehicles';
@@ -126,7 +126,7 @@ async function handleReveal(request: Request, secret: string): Promise<Response>
 
   return json({
     identity: toVehicleIdentity(vehicle),
-    correct: parsed.data.choiceId === null ? null : parsed.data.choiceId === vehicle.slug,
+    correct: parsed.data.choiceId === null ? null : isChoiceOf(parsed.data.choiceId, vehicle),
   });
 }
 

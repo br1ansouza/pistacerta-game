@@ -69,9 +69,16 @@ export const CLUE_FIELDS_BY_KIND = {
   motorcycle: MOTORCYCLE_CLUE_FIELDS,
 } as const;
 
-export type SafeCar = Pick<Car, (typeof CAR_CLUE_FIELDS)[number]>;
-export type SafeTruck = Pick<Truck, (typeof TRUCK_CLUE_FIELDS)[number]>;
-export type SafeMotorcycle = Pick<Motorcycle, (typeof MOTORCYCLE_CLUE_FIELDS)[number]>;
+// O código FIPE identifica marca, modelo e versão numa consulta pública,
+// então só valor e mês de referência saem como pista.
+export type SafeFipe = Pick<NonNullable<Vehicle['fipe']>, 'value' | 'referenceMonth'>;
+type WithSafeFipe<T> = Omit<T, 'fipe'> & { fipe: SafeFipe | null };
+
+export type SafeCar = WithSafeFipe<Pick<Car, (typeof CAR_CLUE_FIELDS)[number]>>;
+export type SafeTruck = WithSafeFipe<Pick<Truck, (typeof TRUCK_CLUE_FIELDS)[number]>>;
+export type SafeMotorcycle = WithSafeFipe<
+  Pick<Motorcycle, (typeof MOTORCYCLE_CLUE_FIELDS)[number]>
+>;
 export type SafeVehicle = SafeCar | SafeTruck | SafeMotorcycle;
 
 export type VehicleIdentity = {
@@ -85,6 +92,10 @@ export type VehicleIdentity = {
   image: Vehicle['image'];
 };
 
+function toSafeFipe(fipe: Vehicle['fipe']): SafeFipe | null {
+  return fipe ? { value: fipe.value, referenceMonth: fipe.referenceMonth } : null;
+}
+
 export function toSafeVehicle(vehicle: Vehicle): SafeVehicle {
   const safe: Record<string, unknown> = {};
 
@@ -92,7 +103,7 @@ export function toSafeVehicle(vehicle: Vehicle): SafeVehicle {
     const value = (vehicle as Record<string, unknown>)[field];
 
     if (value !== undefined) {
-      safe[field] = value;
+      safe[field] = field === 'fipe' ? toSafeFipe(vehicle.fipe) : value;
     }
   }
 

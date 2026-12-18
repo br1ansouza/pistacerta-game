@@ -38,16 +38,16 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@rsbuild/core": "^2.3.5",
+    "@rsbuild/core": "^2.3.8",
     "@rsbuild/plugin-react": "^2.1.1",
-    "@rsbuild/plugin-tailwindcss": "^2.0.3",
+    "@rsbuild/plugin-tailwindcss": "^2.0.4",
     "@types/bun": "^1.4.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "oxlint": "^1.95.0",
-    "prettier": "^3.10.1",
+    "oxlint": "^1.96.0",
+    "prettier": "^3.10.2",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.171.0"
   }
 }

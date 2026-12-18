@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { buildChoices } from '@/domain/round/choices';
+import { buildChoices, isChoiceOf } from '@/domain/round/choices';
 import { pickFromDeck } from '@/domain/round/deck';
 import { describeVehicle, toSafeVehicle, toVehicleIdentity } from '@/domain/vehicle/safe-vehicle';
 import { VEHICLES } from '@/generated/vehicles';
@@ -66,8 +66,62 @@ const revealSchema = z.object({
   choiceId: z.string().min(1).max(120).nullable().default(null),
 });
 
+// O maior corpo legítimo é um token de MAX_TOKEN_LENGTH e alguns campos curtos.
+const MAX_BODY_BYTES = MAX_TOKEN_LENGTH * 2;
+
+const TOO_LARGE = Symbol('corpo grande demais');
+
+async function readJsonBody(request: Request): Promise<unknown> {
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+    return TOO_LARGE;
+  }
+
+  const reader = request.body?.getReader();
+
+  if (!reader) {
+    return {};
+  }
+
+  const decoder = new TextDecoder();
+  let text = '';
+  let total = 0;
+
+  for (;;) {
+    const { done, value } = await reader.read();
+
+    if (done) {
+      break;
+    }
+
+    total += value.byteLength;
+
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return TOO_LARGE;
+    }
+
+    text += decoder.decode(value, { stream: true });
+  }
+
+  try {
+    return JSON.parse(text + decoder.decode());
+  } catch {
+    return {};
+  }
+}
+
+function tooLarge(): Response {
+  return json({ error: 'Requisição grande demais' }, 413);
+}
+
 async function handleRound(request: Request, secret: string): Promise<Response> {
-  const parsed = roundSchema.safeParse(await request.json().catch(() => ({})));
+  const body = await readJsonBody(request);
+
+  if (body === TOO_LARGE) {
+    return tooLarge();
+  }
+
+  const parsed = roundSchema.safeParse(body);
 
   if (!parsed.success) {
     return json({ error: 'Requisição inválida' }, 400);
@@ -106,7 +160,13 @@ async function handleRound(request: Request, secret: string): Promise<Response> 
 }
 
 async function handleReveal(request: Request, secret: string): Promise<Response> {
-  const parsed = revealSchema.safeParse(await request.json().catch(() => ({})));
+  const body = await readJsonBody(request);
+
+  if (body === TOO_LARGE) {
+    return tooLarge();
+  }
+
+  const parsed = revealSchema.safeParse(body);
 
   if (!parsed.success) {
     return json({ error: 'Requisição inválida' }, 400);
@@ -126,7 +186,7 @@ async function handleReveal(request: Request, secret: string): Promise<Response>
 
   return json({
     identity: toVehicleIdentity(vehicle),
-    correct: parsed.data.choiceId === null ? null : parsed.data.choiceId === vehicle.slug,
+    correct: parsed.data.choiceId === null ? null : isChoiceOf(parsed.data.choiceId, vehicle),
   });
 }
 

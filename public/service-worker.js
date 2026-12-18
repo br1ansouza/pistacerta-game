@@ -38,7 +38,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          const contentType = response.headers.get('content-type') ?? '';
+
+          // Só o HTML do app pode virar o shell offline: navegar direto para um
+          // ícone ou para o manifesto não pode sobrescrever a entrada.
+          if (response.ok && contentType.includes('text/html')) {
             const copy = response.clone();
             caches.open(CACHE).then((cache) => cache.put(SHELL, copy));
           }

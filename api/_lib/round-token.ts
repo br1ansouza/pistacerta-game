@@ -1,4 +1,3 @@
-const DEV_SECRET = 'pistacerta-dev-secret';
 const ROUND_TTL_MS = 6 * 60 * 60 * 1000;
 const DECK_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 const IV_BYTES = 12;
@@ -7,6 +6,12 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 let cachedKey: Promise<CryptoKey> | null = null;
+
+// Sem ROUND_TOKEN_SECRET fora de produção, o segredo nasce com o processo:
+// um valor fixo no repositório deixaria qualquer um abrir e forjar tokens.
+function randomSecret(): string {
+  return toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+}
 
 function getSecret(): string {
   const secret = process.env.ROUND_TOKEN_SECRET;
@@ -19,7 +24,7 @@ function getSecret(): string {
     throw new Error('ROUND_TOKEN_SECRET é obrigatório em produção.');
   }
 
-  return DEV_SECRET;
+  return randomSecret();
 }
 
 async function deriveKey(): Promise<CryptoKey> {

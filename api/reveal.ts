@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isChoiceOf } from '../src/domain/round/choices.ts';
 import { toVehicleIdentity } from '../src/domain/vehicle/safe-vehicle.ts';
 import { getVehicleBySlug } from '../src/domain/vehicle/vehicle.repository.ts';
 import { errorResponse, jsonResponse, readJsonBody } from './_lib/http.ts';
@@ -37,6 +38,6 @@ export async function handleReveal(request: Request): Promise<Response> {
 
   return jsonResponse({
     identity: toVehicleIdentity(vehicle),
-    correct: choiceId === null ? null : choiceId === vehicle.slug,
+    correct: choiceId === null ? null : isChoiceOf(choiceId, vehicle),
   });
 }

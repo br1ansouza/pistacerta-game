@@ -21,8 +21,14 @@ export type RoundChoice = {
   label: string;
 };
 
-export function choiceLabel(vehicle: Vehicle): string {
+export function choiceLabel(vehicle: Pick<Vehicle, 'brand' | 'model'>): string {
   return `${vehicle.brand} ${vehicle.model}`;
+}
+
+// O id da alternativa é o próprio rótulo: o slug traz versão, geração e ano,
+// e entregaria a resposta antes da revelação.
+export function isChoiceOf(choiceId: string, vehicle: Pick<Vehicle, 'brand' | 'model'>): boolean {
+  return choiceId === choiceLabel(vehicle);
 }
 
 function choiceKey(vehicle: Vehicle): string {
@@ -181,10 +187,11 @@ export function buildChoices(
     .slice(0, CHOICE_COUNT - 1);
 
   return shuffle(
-    [answer, ...distractors].map((vehicle) => ({
-      id: vehicle.slug,
-      label: choiceLabel(vehicle),
-    })),
+    [answer, ...distractors].map((vehicle) => {
+      const label = choiceLabel(vehicle);
+
+      return { id: label, label };
+    }),
     random,
   );
 }

@@ -1,4 +1,4 @@
-const CACHE = 'pistacerta-v3.0-local-images';
+const CACHE = 'pistacerta-home-2';
 const SHELL = new URL('index.html', self.registration.scope).pathname;
 
 self.addEventListener('install', (event) => {
@@ -15,7 +15,11 @@ self.addEventListener('activate', (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith('pistacerta-') && key !== CACHE)
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );

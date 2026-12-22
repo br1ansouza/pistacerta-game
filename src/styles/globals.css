@@ -74,3 +74,10 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.arcade {
+  --color-chalk-300: #c0bfd5;
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 36%, #442e767a, transparent),
+    linear-gradient(180deg, #100f1c, #0b0b13);
+}

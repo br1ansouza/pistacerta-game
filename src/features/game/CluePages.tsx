@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import {
@@ -36,7 +36,6 @@ import { motionEase } from '@/lib/motion';
 
 type CluePagesProps = {
   clues: ResolvedClue[];
-  pageSize: number;
   freshKey: string | null;
 };
 
@@ -213,7 +212,20 @@ function ClueCell({ clue, fresh, wide }: { clue: ResolvedClue; fresh: boolean; w
   );
 }
 
-export function CluePages({ clues, pageSize, freshKey }: CluePagesProps) {
+function getPageSize() {
+  if (window.innerWidth < 768 || window.innerHeight < 750) return 6;
+  if (window.innerHeight < 825) return 8;
+  if (window.innerHeight < 900) return 10;
+  return 12;
+}
+
+function subscribeToResize(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
+
+export function CluePages({ clues, freshKey }: CluePagesProps) {
+  const pageSize = useSyncExternalStore(subscribeToResize, getPageSize);
   const trackRef = useRef<HTMLDivElement>(null);
 
   const [page, setPage] = useState(0);
@@ -229,7 +241,7 @@ export function CluePages({ clues, pageSize, freshKey }: CluePagesProps) {
     if (freshKey && track) {
       track.scrollLeft = track.scrollWidth;
     }
-  }, [freshKey]);
+  }, [freshKey, pageSize]);
 
   function goTo(index: number) {
     const track = trackRef.current;

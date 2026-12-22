@@ -74,7 +74,7 @@ export function VehicleReveal({
       </section>
       <section className="game-panel game-specs">
         <h2 className="game-title mb-4">Ficha técnica</h2>
-        <CluePages clues={clues} pageSize={8} freshKey={null} />
+        <CluePages clues={clues} freshKey={null} />
       </section>
     </motion.div>
   );

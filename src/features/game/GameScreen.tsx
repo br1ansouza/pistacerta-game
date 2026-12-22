@@ -144,7 +144,7 @@ export function GameScreen({ mode, kind, onBackHome }: GameScreenProps) {
             >
               <RoundProgress revealed={revealed} total={total} />
               <div aria-live="polite">
-                <CluePages clues={shown} pageSize={6} freshKey={freshKey} />
+                <CluePages clues={shown} freshKey={freshKey} />
               </div>
               <div className={`mt-auto flex gap-2 empty:hidden ${!canReveal ? 'md:hidden' : ''}`}>
                 {canReveal && (

@@ -157,6 +157,9 @@
 }
 
 @media (width < 48rem) {
+  .game {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
   .game > div {
     max-width: 34rem;
   }
@@ -343,7 +346,8 @@
 
 @media (width < 48rem) and (height < 52rem) {
   .game {
-    padding-block: 0.625rem;
+    padding-top: 0.625rem;
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
   }
   .game > div,
   .game-layout,

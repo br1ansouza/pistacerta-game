@@ -1,4 +1,4 @@
-const CACHE = 'pistacerta-home-2';
+const CACHE = 'pistacerta-home-3';
 const SHELL = new URL('index.html', self.registration.scope).pathname;
 
 self.addEventListener('install', (event) => {

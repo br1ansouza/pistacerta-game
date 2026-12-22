@@ -38,7 +38,7 @@ export function AnswerSheet({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-2 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:items-center">
       <motion.button
         type="button"
         aria-label="Fechar"

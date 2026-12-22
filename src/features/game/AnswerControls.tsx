@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { Check, X } from '@untitledui/icons';
 import type { Outcome } from '@/domain/round/round.types';
 
 type AnswerControlsProps = {
@@ -8,25 +8,23 @@ type AnswerControlsProps = {
 
 export function AnswerControls({ onAnswer, disabled }: AnswerControlsProps) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <motion.button
+    <div className="mt-auto grid grid-cols-2 gap-3">
+      <button
         type="button"
         disabled={disabled}
         onClick={() => onAnswer('correct')}
-        whileTap={{ scale: 0.97 }}
-        className="border-mint-400 bg-mint-400/10 text-mint-400 font-display shadow-hard focus-visible:outline-mint-400 border-2 px-4 py-3.5 text-xs font-bold tracking-[0.15em] uppercase transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="game-action rounded-lg border border-mint-400/40 bg-mint-400/10 text-mint-400"
       >
-        Acertei
-      </motion.button>
-      <motion.button
+        <Check aria-hidden className="size-5" /> Acertei
+      </button>
+      <button
         type="button"
         disabled={disabled}
         onClick={() => onAnswer('incorrect')}
-        whileTap={{ scale: 0.97 }}
-        className="border-chalk-500/40 bg-ink-900 text-chalk-300 font-display shadow-hard focus-visible:outline-flame-500 border-2 px-4 py-3.5 text-xs font-bold tracking-[0.15em] uppercase transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="game-action rounded-lg border border-rose-400/40 bg-rose-400/10 text-rose-300"
       >
-        Errei
-      </motion.button>
+        <X aria-hidden className="size-5" /> Errei
+      </button>
     </div>
   );
 }

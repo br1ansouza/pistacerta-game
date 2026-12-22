@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { motion } from 'motion/react';
+import { ArrowRight, Check } from '@untitledui/icons';
 import type { RoundChoice } from '@/domain/round/choices';
 
 export type AnswerChoicesProps = {
@@ -20,26 +20,17 @@ export function AnswerChoices({
   const groupName = useId();
 
   return (
-    <div className="flex flex-col gap-4">
-      <fieldset disabled={submitting}>
-        <legend className="font-display text-chalk-100 mb-3 text-xs font-bold tracking-[0.18em] uppercase">
-          Qual desses é?
-        </legend>
-        <div className="grid gap-2 md:grid-cols-2 md:gap-3">
+    <div className="flex h-full flex-col gap-5">
+      <fieldset disabled={submitting} className="min-w-0">
+        <legend className="game-title mb-4 max-md:sr-only">Escolha o veículo</legend>
+        <div className="grid gap-2.5">
           {choices.map((choice, index) => {
-            const selected = choice.id === selectedId;
+            const selected = selectedId === choice.id;
             return (
-              <label
-                key={choice.id}
-                className={`focus-within:outline-flame-400 flex min-h-14 cursor-pointer items-center gap-3 border-2 px-4 py-3 transition-colors focus-within:outline-2 focus-within:outline-offset-2 ${
-                  selected
-                    ? 'border-flame-500 bg-flame-500/15 shadow-hard-sm'
-                    : 'border-ink-700 bg-ink-850 hover:border-chalk-500/50'
-                } ${submitting ? 'pointer-events-none opacity-60' : ''}`}
-              >
+              <label key={choice.id} className="game-choice" data-selected={selected}>
                 <span
                   aria-hidden
-                  className={`font-display flex size-7 shrink-0 items-center justify-center border text-xs font-bold ${selected ? 'border-flame-400 text-flame-400' : 'border-ink-600 text-chalk-500'}`}
+                  className="font-display grid size-8 shrink-0 place-items-center rounded-lg font-bold"
                 >
                   {String.fromCharCode(65 + index)}
                 </span>
@@ -51,29 +42,24 @@ export function AnswerChoices({
                   onChange={() => onSelect(choice.id)}
                   className="sr-only"
                 />
-                <span
-                  className={
-                    selected
-                      ? 'text-flame-400 text-sm font-bold'
-                      : 'text-chalk-100 text-sm font-medium'
-                  }
-                >
-                  {choice.label}
-                </span>
+                {choice.label}
+                {selected && (
+                  <Check aria-hidden className="ml-auto size-5 shrink-0 text-orange-300" />
+                )}
               </label>
             );
           })}
         </div>
       </fieldset>
-      <motion.button
+      <button
         type="button"
         disabled={!selectedId || submitting}
         onClick={onConfirm}
-        whileTap={{ scale: 0.98 }}
-        className="from-flame-600 to-flame-400 text-ink-950 font-display border-flame-400 shadow-hard focus-visible:outline-flame-400 border-2 bg-gradient-to-r px-5 py-4 text-sm font-bold tracking-[0.15em] uppercase transition disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 md:self-end md:min-w-52"
+        className="game-action primary mt-auto"
       >
         {submitting ? 'Conferindo…' : 'Confirmar resposta'}
-      </motion.button>
+        <ArrowRight aria-hidden className="size-5" />
+      </button>
     </div>
   );
 }

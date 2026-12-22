@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 190 30">
+  <defs>
+    <linearGradient id="white" x2="0" y2="1">
+      <stop offset=".52" stop-color="#fffaf1"/>
+      <stop offset=".53" stop-color="#e3e0f0"/>
+    </linearGradient>
+    <linearGradient id="orange" x2="0" y2="1">
+      <stop stop-color="#ffca52"/>
+      <stop offset=".52" stop-color="#ff992d"/>
+      <stop offset=".53" stop-color="#ff781a"/>
+      <stop offset="1" stop-color="#ff5a19"/>
+    </linearGradient>
+    <path id="t" d="M0 0h17v5h-5v17H5V5H0z"/>
+    <path id="a" fill-rule="evenodd" d="M0 22V3h2V1h2V0h12v1h2v2h1v19h-7v-6H7v6zM7 5v6h5V5z"/>
+    <g id="pista">
+      <path fill-rule="evenodd" d="M0 0h16v1h2v2h1v10h-1v2h-2v1H7v6H0zM7 5v6h5V5z"/>
+      <path d="M21 0h7v22h-7zM33 0h15v5H37v3h9v1h2v2h1v8h-1v2h-2v1H30v-5h12v-3h-9v-1h-2v-2h-1V3h1V1h2z"/>
+      <use xlink:href="#t" x="50"/>
+      <use xlink:href="#a" x="68"/>
+    </g>
+    <g id="certa">
+      <path d="M3 0h13v1h2v2h1v5h-7V5H7v12h5v-3h7v5h-1v2h-2v1H3v-1H1v-2H0V3h1V1h2zM21 0h17v5H28v3h9v5h-9v4h10v5H21z"/>
+      <path fill-rule="evenodd" d="M40 0h16v1h2v2h1v9h-2v2h-1l4 8h-8l-3-7h-2v7h-7zM47 5v5h5V5z"/>
+      <use xlink:href="#t" x="60"/>
+      <use xlink:href="#a" x="78"/>
+    </g>
+  </defs>
+  <g transform="translate(6 2) skewX(-12)">
+    <use xlink:href="#pista" y="3" fill="#71658f"/>
+    <use xlink:href="#certa" x="89" y="3" fill="#943811"/>
+    <use xlink:href="#pista" fill="url(#white)"/>
+    <use xlink:href="#certa" x="89" fill="url(#orange)"/>
+  </g>
+</svg>

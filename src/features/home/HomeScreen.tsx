@@ -3,6 +3,7 @@ import { useAnimate, useReducedMotion } from 'motion/react';
 import { ArrowRight, Car01, Truck01, User01, Users01 } from '@untitledui/icons';
 import type { GameMode } from '@/domain/round/round.types';
 import type { VehicleKind } from '@/domain/vehicle/vehicle.schema';
+import { GarageBackground } from '@/components/GarageBackground';
 import { asset } from '@/lib/asset';
 import { DuoHelp } from '../game/DuoHelp';
 import './home.css';
@@ -96,7 +97,7 @@ function Garage({ kind }: { kind: VehicleKind }) {
   const shown = reducedMotion ? kind : vehicle;
   return (
     <div className="home-scene" aria-hidden="true">
-      <img className="absolute inset-0 size-full object-cover" src={asset('garage.svg')} alt="" />
+      <GarageBackground />
       <img
         className="home-vehicle pixelated"
         data-kind={shown}
@@ -134,7 +135,7 @@ function VehicleSelector({ kind, onSelectKind }: Pick<HomeScreenProps, 'kind' | 
 
 export function HomeScreen({ kind, onSelectKind, onSelectMode, onOpenCredits }: HomeScreenProps) {
   return (
-    <main className="arcade home flex min-h-dvh flex-col items-center justify-center px-4 sm:px-6">
+    <main className="home flex min-h-dvh flex-col items-center justify-center px-4 sm:px-6">
       <div className="home-content flex w-full max-w-[48rem] flex-col">
         <header className="text-center">
           <h1>

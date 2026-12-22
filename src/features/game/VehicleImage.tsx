@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { VehicleIdentity } from '@/domain/vehicle/safe-vehicle';
+import { GarageBackground } from '@/components/GarageBackground';
 import { asset } from '@/lib/asset';
 
 type VehicleImageProps = {
@@ -17,7 +18,7 @@ export function VehicleImage({ identity }: VehicleImageProps) {
   if (!imageSrc || failedSrc === imageSrc) {
     return (
       <div className="relative grid aspect-video w-full overflow-hidden rounded-xl place-items-center">
-        <img src={asset('garage.svg')} alt="" className="absolute inset-0 size-full object-cover" />
+        <GarageBackground />
         <img
           src={asset(`${identity.kind}.gif`)}
           alt=""

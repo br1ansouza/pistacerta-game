@@ -47,15 +47,10 @@ body {
 body {
   margin: 0;
   color: var(--color-chalk-100);
-  background-color: var(--color-ink-950);
-  background-image:
-    radial-gradient(ellipse 80% 55% at 50% -10%, rgb(232 69 44 / 0.18), transparent 70%),
-    radial-gradient(ellipse 60% 45% at 90% 10%, rgb(255 210 63 / 0.08), transparent 70%),
-    linear-gradient(rgb(255 255 255 / 0.016) 1px, transparent 1px);
-  background-size:
-    100% 100%,
-    100% 100%,
-    100% 3px;
+  --color-chalk-300: #c0bfd5;
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 36%, #442e767a, transparent),
+    linear-gradient(180deg, #100f1c, #0b0b13) #100f1c;
   background-attachment: fixed;
   min-height: 100dvh;
 }
@@ -73,11 +68,4 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-.arcade {
-  --color-chalk-300: #c0bfd5;
-  background:
-    radial-gradient(ellipse 65% 50% at 50% 36%, #442e767a, transparent),
-    linear-gradient(180deg, #100f1c, #0b0b13);
 }

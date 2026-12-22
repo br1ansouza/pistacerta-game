@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { GarageBackground } from '@/components/GarageBackground';
 import { asset } from '@/lib/asset';
 import './game.css';
 import { ArrowLeft, ArrowRight, Lightbulb02, User01, Users01 } from '@untitledui/icons';
@@ -74,7 +75,7 @@ export function GameScreen({ mode, kind, onBackHome }: GameScreenProps) {
   const canReveal = playing && hasMoreClues(state.round.board, revealed);
 
   return (
-    <main className="arcade game min-h-dvh px-3 py-4 sm:px-6 md:py-8">
+    <main className="game min-h-dvh px-3 py-4 sm:px-6 md:py-8">
       <div className="mx-auto flex w-full max-w-[60rem] flex-col gap-4 md:gap-5">
         <header className="flex items-center gap-2 sm:gap-4">
           <button
@@ -92,11 +93,7 @@ export function GameScreen({ mode, kind, onBackHome }: GameScreenProps) {
         {!showResult && (
           <div className="game-banner">
             <div className="game-art" aria-hidden="true">
-              <img
-                src={asset('garage.svg')}
-                className="absolute inset-0 size-full object-cover"
-                alt=""
-              />
+              <GarageBackground />
               <img
                 src={asset(kind + '.gif')}
                 className="game-sprite pixelated"
@@ -217,6 +214,10 @@ export function GameScreen({ mode, kind, onBackHome }: GameScreenProps) {
           <VehicleReveal
             identity={state.identity}
             outcome={state.outcome}
+            guess={
+              state.round.choices?.find((choice) => choice.id === state.round.selectedChoiceId)
+                ?.label
+            }
             pointsAwarded={earnedPoints(
               state.outcome,
               state.round.revealedCount,

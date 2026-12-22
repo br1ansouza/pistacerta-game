@@ -121,6 +121,23 @@
     0 3px #a34718;
 }
 
+.game-outcome {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-bottom: 1rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid #fa516b;
+  border-radius: 0.625rem;
+  background: linear-gradient(110deg, #921735, #46182c);
+  color: white;
+}
+
+.game-outcome[data-outcome='correct'] {
+  border-color: #3ddc97;
+  background: linear-gradient(110deg, #086546, #13363b);
+}
+
 .game-action.secondary {
   border: 1px solid #437aba;
   background: #1d2a49;
@@ -246,8 +263,11 @@
   }
 }
 
-.game-sprite:not([data-kind='car']) {
+.game-sprite[data-kind='motorcycle'] {
   height: 79%;
+}
+.game-sprite[data-kind='truck'] {
+  bottom: 1%;
 }
 .game-specs .clue-cell,
 .game-panel[data-compact='true'] .clue-cell {

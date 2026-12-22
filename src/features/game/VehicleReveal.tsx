@@ -9,6 +9,7 @@ import { VehicleImage } from './VehicleImage';
 type VehicleRevealProps = {
   identity: VehicleIdentity;
   outcome: Outcome;
+  guess: string | undefined;
   pointsAwarded: number;
   clues: ResolvedClue[];
   onNextRound: () => void;
@@ -18,6 +19,7 @@ type VehicleRevealProps = {
 export function VehicleReveal({
   identity,
   outcome,
+  guess,
   pointsAwarded,
   clues,
   onNextRound,
@@ -35,15 +37,31 @@ export function VehicleReveal({
     >
       <section className="game-panel flex flex-col gap-4">
         <header role="status">
-          <p
-            className={`flex items-center gap-1.5 font-bold text-sm ${correct ? 'text-mint-400' : 'text-rose-300'}`}
-          >
-            <Icon aria-hidden className="size-5" />
-            {correct
-              ? `Acertou! +${pointsAwarded} ${pointsAwarded === 1 ? 'ponto' : 'pontos'}`
-              : 'Não foi dessa vez'}
-          </p>
-          <h1 className="font-display leading-tight text-xl md:text-2xl font-bold mt-2">
+          <div className="game-outcome" data-outcome={outcome}>
+            <Icon aria-hidden className="size-9 shrink-0 md:size-11" />
+            <div>
+              <p className="font-display text-xl font-bold md:text-2xl">
+                {correct ? 'Você acertou!' : 'Você errou!'}
+              </p>
+              {correct ? (
+                <p className="font-bold">
+                  +{pointsAwarded} {pointsAwarded === 1 ? 'ponto' : 'pontos'}
+                </p>
+              ) : (
+                guess && (
+                  <p className="text-sm text-rose-100">
+                    Você escolheu <strong>{guess}</strong>.
+                  </p>
+                )
+              )}
+            </div>
+          </div>
+          {!correct && (
+            <p className="font-display text-sky-400 mb-1 text-xs font-bold tracking-wider uppercase">
+              Resposta correta
+            </p>
+          )}
+          <h1 className="font-display leading-tight text-xl md:text-2xl font-bold">
             {identity.brand} {identity.model}
           </h1>
           <p className="text-chalk-300 text-sm mt-1">

@@ -238,10 +238,10 @@ export function CluePages({ clues, freshKey }: CluePagesProps) {
 
   useLayoutEffect(() => {
     const track = trackRef.current;
-    if (freshKey && track) {
+    if (freshKey && track && clues.length > pageSize) {
       track.scrollLeft = track.scrollWidth;
     }
-  }, [freshKey, pageSize]);
+  }, [freshKey, pageSize, clues.length]);
 
   function goTo(index: number) {
     const track = trackRef.current;

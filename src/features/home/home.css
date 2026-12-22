@@ -61,9 +61,13 @@
   filter: drop-shadow(0 4px 1px #0c0821a8);
 }
 
-.home-vehicle:not([data-kind='car']) {
+.home-vehicle[data-kind='motorcycle'] {
   height: 67%;
   bottom: 5%;
+}
+
+.home-vehicle[data-kind='truck'] {
+  bottom: 1%;
 }
 
 .garage-door {

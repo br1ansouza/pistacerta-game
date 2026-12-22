@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 144" shape-rendering="crispEdges">
+<svg id="animated" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 144" shape-rendering="crispEdges">
+  <style>
+    :target .flicker { animation: flicker 8s linear infinite }
+    :target .beacon { animation: beacon 3.2s ease-in-out infinite }
+    :target .beacon-offset { animation-delay: -1.4s }
+    @keyframes flicker {
+      0%, 15%, 17%, 18%, 21%, 72%, 75%, 100% { opacity: 1 }
+      16% { opacity: .52 }
+      18.6%, 20% { opacity: .12 }
+      73% { opacity: .66 }
+    }
+    @keyframes beacon {
+      0%, 30%, 100% { opacity: .18 }
+      12%, 17% { opacity: 1 }
+    }
+  </style>
   <defs>
     <linearGradient id="sky" x2="0" y2="1">
       <stop stop-color="#080e2b"/>
@@ -56,10 +71,7 @@
       <path fill="url(#hazard)" d="M92 77h8v20h-8z"/>
       <path fill="#0a0f24" d="M85 8h9v42h-9zM90 13h45v3h-4v3h-4v3h-4v3h-4v3h-4v3h-4v3h-4v3h-4v3H90z"/>
       <path fill="#29305c" d="M100 14h36v2h-36zm3 5h17v2h-4v3h-4v3h-4v3h-5z"/>
-      <path fill="url(#tube)" d="M91 31h29v68H91z"/>
-      <path fill="#1377ff" d="M103 33h5v62h-5z"/>
-      <path fill="#7bedff" d="M104 34h3v60h-3z"/>
-      <path fill="#e1ffff" d="M105 35h1v58h-1z"/>
+      <path fill="#233568" d="M103 33h5v62h-5z"/>
       <path fill="#282d60" d="M88 98h18v6H88z"/>
       <path fill="#486de1" d="M88 98h18v1H88z"/>
       <ellipse cx="48" cy="39" rx="61" ry="17" fill="url(#blue)" opacity=".75"/>
@@ -70,11 +82,23 @@
       <path fill="#4961b4" d="M3 67h81v1H3z"/>
       <path fill="#363d60" d="M0 119l124-19L0 116zm25 25 105-42h2L33 144z"/>
       <path fill="#111024" d="M0 115l114-14L0 112zm67 29 77-42-73 42z"/>
+    </g>
+    <g id="neon">
+      <path fill="url(#tube)" d="M91 31h29v68H91z"/>
+      <path fill="#1377ff" d="M103 33h5v62h-5z"/>
+      <path fill="#7bedff" d="M104 34h3v60h-3z"/>
+      <path fill="#e1ffff" d="M105 35h1v58h-1z"/>
       <ellipse cx="96" cy="121" rx="88" ry="25" fill="url(#blue)" opacity=".5"/>
       <path fill="#2b70e4" d="M96 106h12l-14 7h-15zm-18 9h14l-19 8H60zm-26 11h13l-26 12H25z"/>
       <path fill="#6cdaff" d="M98 106h6l-14 6h-5zm-16 9h6l-10 4h-6zm-19 9h7l-15 6h-6z"/>
+    </g>
+    <g id="floor-marks">
       <path fill="#12162e" d="M31 117h31v1H31zm15 11h31v2H46zm29-19h38v1H75zm3 11h43v1H78zm-68 16h62v1H10z"/>
       <path fill="#6074d8" d="M66 110h7v1h-7zm17 16h13v1H83zm-53 5h12v1H30zm66-24h13v1H96z"/>
+    </g>
+    <g id="beacon">
+      <path fill="#ff4557" opacity=".25" d="M-1-2h4v6h-4zM-2-1h1v4h-1zm5 0h1v4H3z"/>
+      <path fill="#ff735e" d="M0 0h2v2H0z"/>
     </g>
     <g id="tire">
       <path fill="#070918" d="M2 0h26v2h2v8h-2v2H2v-2H0V2h2z"/>
@@ -99,7 +123,9 @@
   <path fill="url(#offices)" d="M126 36h8v31h-8zm18 22h9v20h-9zm107-16h12v28h-12zm26 6h7v23h-7z"/>
   <path fill="#43bcff" d="M122 34h1v30h-1zm14 0h1v26h-1zm8 20h12v1h-12zm106-16h16v2h-16zm14 2h1v21h-1zm8 8h13v1h-13z"/>
   <path fill="#9b8dff" d="M218 47h1v8h-1zm34-14h1v5h-1zm6-9h1v12h-1zm-129-3h1v9h-1zm37 15h1v7h-1z"/>
-  <path fill="#ff735e" d="M128 21h2v2h-2zm130 2h2v2h-2zm-41 23h2v1h-2zm-51-11h2v2h-2zm115 6h2v2h-2z"/>
+  <use class="beacon" xlink:href="#beacon" x="128" y="21"/>
+  <use class="beacon beacon-offset" xlink:href="#beacon" x="258" y="23"/>
+  <path fill="#ff735e" d="M217 46h2v1h-2zm-51-11h2v2h-2zm115 6h2v2h-2z"/>
   <path fill="#090d26" d="M90 78h23v-8h12v-6h9v12h9v-7h9v13h89v-9h11v5h10V66h13v10h3v-7h14v6h22v23H90z"/>
   <path fill="url(#windows)" d="M114 72h19v14h-19zm30 0h7v12h-7zm121-3h8v13h-8zm15 2h13v12h-13z"/>
   <path fill="#1c2658" d="M96 84h222v15H96z"/>
@@ -111,6 +137,12 @@
   <ellipse cx="200" cy="117" rx="112" ry="37" fill="url(#violet)" opacity=".58"/>
   <use xlink:href="#wall"/>
   <use xlink:href="#wall" transform="translate(400) scale(-1 1)"/>
+
+  <!-- O tubo da esquerda e seu reflexo falham juntos. -->
+  <use class="flicker" xlink:href="#neon"/>
+  <use xlink:href="#neon" transform="translate(400) scale(-1 1)"/>
+  <use xlink:href="#floor-marks"/>
+  <use xlink:href="#floor-marks" transform="translate(400) scale(-1 1)"/>
 
   <!-- Teto e luminárias -->
   <path fill="#080c1b" d="M0 0h400v16H0z"/>
@@ -147,5 +179,13 @@
   <path fill="#161f42" d="M320 56h17v11h-17zm2-3h8v3h-8zm19 8h6v6h-6z"/>
   <path fill="#8499d0" d="M320 60h17v2h-17zm22-2h4v3h-4z"/>
   <path fill="#0c1028" d="M365 48h17v3h-17zm-9 6h5v10h-5zm5-3h4v4h-4zm20 0h5v4h-5zm4 3h5v11h-5zm-24 10h5v3h-5zm20 0h5v3h-5zm-15 3h15v3h-15z"/>
+  <!-- Carretel de mangueira e manômetro na bancada -->
+  <path fill="#46568e" d="M365 48h16v1h-16zm-4 4h4v1h-4zm-3 3h2v8h-2zm27 0h2v7h-2zm-20 10h15v1h-15z"/>
+  <path fill="#293765" d="M367 52h12v2h-12zm-4 2h4v3h-4zm-1 3h2v5h-2zm2 5h4v2h-4zm4 2h10v1h-10zm10-3h3v3h-3zm3-6h2v6h-2z"/>
+  <path fill="#e9934e" d="M387 64h3v3h-3zm1 3h1v4h-1z"/>
+  <path fill="#617dbc" d="M330 53h2v3h-2zm-8 11h5v1h-5zm7 0h6v1h-6z"/>
+  <circle cx="331" cy="50" r="4" fill="#162043" stroke="#718bd0"/>
+  <path fill="#a1cfff" d="M329 48h4v4h-4z"/>
+  <path fill="#2c3664" d="M330 50h2v1h-2zm2-1h1v1h-1z"/>
   <path fill="#233063" d="M0 142h400v2H0z"/>
 </svg>

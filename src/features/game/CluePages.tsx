@@ -1,6 +1,15 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useMemo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Calendar,
   ChevronLeft,
@@ -229,49 +238,73 @@ export function CluePages({ clues, freshKey }: CluePagesProps) {
   const pageSize = useSyncExternalStore(subscribeToResize, getPageSize);
   const trackRef = useRef<HTMLDivElement>(null);
 
+  const reduceMotion = useReducedMotion();
   const [page, setPage] = useState(0);
 
-  const pages: ResolvedClue[][] = [];
+  const pages = useMemo(() => {
+    const groups: ResolvedClue[][] = [];
+    for (let index = 0; index < clues.length; index += pageSize) {
+      groups.push(clues.slice(index, index + pageSize));
+    }
+    return groups;
+  }, [clues, pageSize]);
 
-  for (let index = 0; index < clues.length; index += pageSize) {
-    pages.push(clues.slice(index, index + pageSize));
-  }
+  const syncPage = useCallback((track: HTMLDivElement) => {
+    const count = track.childElementCount;
+    const range = track.scrollWidth - track.clientWidth;
+    if (count < 2 || range <= 0) {
+      track.style.removeProperty('--clue-height');
+      setPage(0);
+      return;
+    }
 
+    // A altura segue o gesto, inclusive quando o jogador volta antes de completar a troca.
+    const position = Math.min(1, Math.max(0, track.scrollLeft / range)) * (count - 1);
+    const index = Math.min(Math.floor(position), count - 2);
+    const from = track.children[index] as HTMLElement;
+    const to = track.children[index + 1] as HTMLElement;
+    const height = from.offsetHeight + (to.offsetHeight - from.offsetHeight) * (position - index);
+    track.style.setProperty('--clue-height', `${height}px`);
+    setPage(Math.round(position));
+  }, []);
+
+  const pageCount = pages.length;
   useLayoutEffect(() => {
     const track = trackRef.current;
-    if (freshKey && track && clues.length > pageSize) {
-      track.scrollLeft = track.scrollWidth;
-    }
-  }, [freshKey, pageSize, clues.length]);
+    if (!track) return;
+    syncPage(track);
+    if (pages.length < 2) return;
+    const observer = new ResizeObserver(() => syncPage(track));
+    for (const child of track.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [pages, syncPage]);
 
-  function goTo(index: number) {
-    const track = trackRef.current;
-    if (track) {
-      const target = track.children.item(index);
-      if (target instanceof HTMLElement) {
-        track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+  const goTo = useCallback(
+    (index: number) => {
+      const track = trackRef.current;
+      const target = track?.children.item(index);
+      if (track && target instanceof HTMLElement) {
+        track.scrollTo({ left: target.offsetLeft, behavior: reduceMotion ? 'instant' : 'smooth' });
       }
-    }
-  }
+    },
+    [reduceMotion],
+  );
+
+  useLayoutEffect(() => {
+    if (freshKey && pageCount > 1) goTo(pageCount - 1);
+  }, [freshKey, pageCount, goTo]);
 
   return (
     <div>
       <div
         ref={trackRef}
-        onScroll={({ currentTarget }) => {
-          if (currentTarget.clientWidth) {
-            const range = currentTarget.scrollWidth - currentTarget.clientWidth;
-            setPage(
-              range > 0 ? Math.round((currentTarget.scrollLeft / range) * (pages.length - 1)) : 0,
-            );
-          }
-        }}
-        className="scrollbar-hide relative grid gap-3 snap-x snap-mandatory auto-cols-[100%] grid-flow-col items-start overflow-x-auto overflow-y-hidden overscroll-x-contain"
+        onScroll={({ currentTarget }) => syncPage(currentTarget)}
+        className="scrollbar-hide relative grid gap-3 snap-x snap-mandatory auto-cols-[100%] grid-flow-col items-start overflow-x-auto overflow-y-hidden overscroll-x-contain max-md:h-[var(--clue-height)]"
       >
         {pages.map((entries, index) => (
           <dl
             key={entries[0]?.key ?? index}
-            className={`grid snap-start grid-cols-2 gap-2 md:gap-2.5 ${index === page ? '' : 'max-md:[contain:size]'}`}
+            className="grid snap-start grid-cols-2 gap-2 md:gap-2.5"
           >
             {entries.map((clue, entryIndex) => (
               <ClueCell
@@ -286,35 +319,42 @@ export function CluePages({ clues, freshKey }: CluePagesProps) {
       </div>
 
       {pages.length > 1 && (
-        <nav aria-label="Páginas de pistas" className="clue-navigation">
-          <button
-            type="button"
-            onClick={() => goTo(page - 1)}
-            disabled={page === 0}
-            aria-label="Página anterior de pistas"
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          {pages.map((entries, index) => (
+        <motion.div
+          initial={reduceMotion || !freshKey ? false : { height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          transition={{ duration: 0.22 }}
+          className="overflow-hidden"
+        >
+          <nav aria-label="Páginas de pistas" className="clue-navigation">
             <button
-              key={entries[0]?.key ?? index}
               type="button"
-              onClick={() => goTo(index)}
-              aria-label={`Página ${index + 1} de pistas`}
-              aria-current={index === page ? 'page' : undefined}
+              onClick={() => goTo(page - 1)}
+              disabled={page === 0}
+              aria-label="Página anterior de pistas"
             >
-              {index + 1}
+              <ChevronLeft className="size-5" />
             </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => goTo(page + 1)}
-            disabled={page >= pages.length - 1}
-            aria-label="Página seguinte de pistas"
-          >
-            <ChevronRight className="size-5" />
-          </button>
-        </nav>
+            {pages.map((entries, index) => (
+              <button
+                key={entries[0]?.key ?? index}
+                type="button"
+                onClick={() => goTo(index)}
+                aria-label={`Página ${index + 1} de pistas`}
+                aria-current={index === page ? 'page' : undefined}
+              >
+                {index + 1}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => goTo(page + 1)}
+              disabled={page >= pages.length - 1}
+              aria-label="Página seguinte de pistas"
+            >
+              <ChevronRight className="size-5" />
+            </button>
+          </nav>
+        </motion.div>
       )}
     </div>
   );

@@ -213,7 +213,8 @@ function ClueCell({ clue, fresh, wide }: { clue: ResolvedClue; fresh: boolean; w
 }
 
 function getPageSize() {
-  if (window.innerWidth < 768 || window.innerHeight < 750) return 6;
+  if (window.innerWidth < 768) return 10;
+  if (window.innerHeight < 750) return 6;
   if (window.innerHeight < 825) return 8;
   if (window.innerHeight < 900) return 10;
   return 12;
@@ -265,12 +266,12 @@ export function CluePages({ clues, freshKey }: CluePagesProps) {
             );
           }
         }}
-        className="scrollbar-hide relative grid gap-3 snap-x snap-mandatory auto-cols-[100%] grid-flow-col items-start overflow-x-auto overscroll-x-contain"
+        className="scrollbar-hide relative grid gap-3 snap-x snap-mandatory auto-cols-[100%] grid-flow-col items-start overflow-x-auto overflow-y-hidden overscroll-x-contain"
       >
         {pages.map((entries, index) => (
           <dl
             key={entries[0]?.key ?? index}
-            className="grid snap-start grid-cols-2 gap-2 md:gap-2.5"
+            className={`grid snap-start grid-cols-2 gap-2 md:gap-2.5 ${index === page ? '' : 'max-md:[contain:size]'}`}
           >
             {entries.map((clue, entryIndex) => (
               <ClueCell

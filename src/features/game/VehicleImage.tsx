@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { VehicleIdentity } from '@/domain/vehicle/safe-vehicle';
+import { GarageBackground } from '@/components/GarageBackground';
 import { asset } from '@/lib/asset';
 
 type VehicleImageProps = {
@@ -16,21 +17,23 @@ export function VehicleImage({ identity }: VehicleImageProps) {
 
   if (!imageSrc || failedSrc === imageSrc) {
     return (
-      <div className="border-ink-700 from-ink-900 to-ink-850 shadow-hard relative flex aspect-video w-full flex-col items-center justify-center gap-2 overflow-hidden border-2 bg-gradient-to-b">
-        <div className="from-flame-600/10 absolute inset-0 bg-gradient-to-t to-transparent" />
+      <div className="relative grid aspect-video w-full overflow-hidden rounded-xl place-items-center">
+        <GarageBackground />
         <img
           src={asset(`${identity.kind}.gif`)}
           alt=""
           aria-hidden
-          className="pixelated relative h-20 w-20 opacity-25"
+          className="pixelated relative h-3/4 max-w-full object-contain"
         />
-        <p className="text-chalk-500 relative text-[0.7rem]">sem foto para este veículo</p>
+        <p className="text-chalk-300 absolute bottom-0 bg-black/75 rounded-t-md text-xs px-3 py-1">
+          Foto indisponível
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="border-ink-700 bg-ink-900 shadow-hard relative aspect-video overflow-hidden border-2">
+    <div className="border-[#413d62] bg-[#111122] relative aspect-video rounded-xl overflow-hidden border">
       <img
         src={imageSrc}
         alt=""

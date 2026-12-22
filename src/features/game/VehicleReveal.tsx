@@ -1,13 +1,15 @@
+import { ArrowRight, CheckCircle, XCircle } from '@untitledui/icons';
 import { motion } from 'motion/react';
 import type { ResolvedClue } from '@/domain/clues/clue.types';
 import type { Outcome } from '@/domain/round/round.types';
-import { describeIdentity, type VehicleIdentity } from '@/domain/vehicle/safe-vehicle';
+import { type VehicleIdentity } from '@/domain/vehicle/safe-vehicle';
 import { CluePages } from './CluePages';
 import { VehicleImage } from './VehicleImage';
 
 type VehicleRevealProps = {
   identity: VehicleIdentity;
   outcome: Outcome;
+  guess: string | undefined;
   pointsAwarded: number;
   clues: ResolvedClue[];
   onNextRound: () => void;
@@ -17,6 +19,7 @@ type VehicleRevealProps = {
 export function VehicleReveal({
   identity,
   outcome,
+  guess,
   pointsAwarded,
   clues,
   onNextRound,
@@ -24,78 +27,73 @@ export function VehicleReveal({
 }: VehicleRevealProps) {
   const correct = outcome === 'correct';
 
+  const Icon = correct ? CheckCircle : XCircle;
   return (
     <motion.div
-      role="status"
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-      className="flex flex-1 flex-col justify-center gap-5"
+      transition={{ duration: 0.25 }}
+      className="game-layout items-start"
     >
-      <header className="flex flex-col gap-2">
-        <motion.span
-          initial={{ scale: 0.7, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 22, delay: 0.08 }}
-          className={
-            correct
-              ? 'border-mint-400 bg-mint-400/15 text-mint-400 font-display shadow-hard-sm self-start border-2 px-3 py-1 text-[0.65rem] font-bold tracking-[0.18em] uppercase'
-              : 'border-chalk-500/40 bg-ink-900 text-chalk-500 font-display shadow-hard-sm self-start border-2 px-3 py-1 text-[0.65rem] font-bold tracking-[0.18em] uppercase'
-          }
-        >
-          {correct
-            ? `Acertou · +${pointsAwarded} ${pointsAwarded === 1 ? 'pt' : 'pts'}`
-            : 'Era esse'}
-        </motion.span>
-
-        <motion.h2
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.14 }}
-          className="font-display text-chalk-100 text-2xl font-bold tracking-tight"
-        >
-          {describeIdentity(identity)}
-        </motion.h2>
-
-        {identity.generation && <p className="text-chalk-500 text-xs">{identity.generation}</p>}
-      </header>
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.97 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.18, type: 'spring', stiffness: 340, damping: 30 }}
-      >
-        <VehicleImage identity={identity} />
-      </motion.div>
-
-      <CluePages clues={clues} pageSize={12} freshKey={null} />
-
-      {identity.story && (
-        <aside className="border-flame-500/60 bg-flame-500/10 shadow-hard-sm border-2 px-4 py-3">
-          <p className="text-flame-400 font-display text-[0.6rem] font-bold tracking-[0.16em] uppercase">
-            Por que é especial
+      <section className="game-panel flex flex-col gap-4">
+        <header role="status">
+          <div className="game-outcome" data-outcome={outcome}>
+            <Icon aria-hidden className="size-9 shrink-0 md:size-11" />
+            <div>
+              <p className="font-display text-xl font-bold md:text-2xl">
+                {correct ? 'Você acertou!' : 'Você errou!'}
+              </p>
+              {correct ? (
+                <p className="font-bold">
+                  +{pointsAwarded} {pointsAwarded === 1 ? 'ponto' : 'pontos'}
+                </p>
+              ) : (
+                guess && (
+                  <p className="text-sm text-rose-100">
+                    Você escolheu <strong>{guess}</strong>.
+                  </p>
+                )
+              )}
+            </div>
+          </div>
+          {!correct && (
+            <p className="font-display text-sky-400 mb-1 text-xs font-bold tracking-wider uppercase">
+              Resposta correta
+            </p>
+          )}
+          <h1 className="font-display leading-tight text-xl md:text-2xl font-bold">
+            {identity.brand} {identity.model}
+          </h1>
+          <p className="text-chalk-300 text-sm mt-1">
+            {[identity.version, identity.year, identity.generation].filter(Boolean).join(' · ')}
           </p>
-          <p className="text-chalk-300 mt-1 text-xs leading-relaxed">{identity.story}</p>
-        </aside>
-      )}
+        </header>
 
-      <div className="flex flex-col gap-2">
-        <motion.button
-          type="button"
-          onClick={onNextRound}
-          whileTap={{ scale: 0.98 }}
-          className="from-flame-600 to-flame-400 text-ink-950 font-display border-flame-400 shadow-hard focus-visible:outline-flame-400 border-2 bg-gradient-to-r px-5 py-4 text-sm font-bold tracking-[0.15em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Próxima rodada
-        </motion.button>
-        <button
-          type="button"
-          onClick={onBackHome}
-          className="text-chalk-500 hover:text-chalk-300 focus-visible:outline-flame-500 py-2 text-xs focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Trocar de modo
-        </button>
-      </div>
+        <VehicleImage identity={identity} />
+        <div className="flex flex-col gap-2">
+          <button type="button" onClick={onNextRound} className="game-action primary">
+            Próxima rodada <ArrowRight className="size-5" aria-hidden />
+          </button>
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="text-chalk-300 hover:text-white min-h-10 text-sm"
+          >
+            Trocar de modo
+          </button>
+        </div>
+
+        {identity.story && (
+          <aside className="border-t border-[#3b3859] pt-4">
+            <h2 className="font-display font-bold text-sky-400">Por que é especial</h2>
+            <p className="text-chalk-300 mt-2 text-sm leading-relaxed">{identity.story}</p>
+          </aside>
+        )}
+      </section>
+      <section className="game-panel game-specs">
+        <h2 className="game-title mb-4">Ficha técnica</h2>
+        <CluePages clues={clues} freshKey={null} />
+      </section>
     </motion.div>
   );
 }

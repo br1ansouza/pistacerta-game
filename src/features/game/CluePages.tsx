@@ -1,13 +1,41 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
-import { InfoCircle } from '@untitledui/icons';
+import {
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Coins01,
+  Droplets01,
+  Globe01,
+  InfoCircle,
+  Settings02,
+  Speedometer01,
+  Wind01,
+  Code01,
+  Car01,
+  Columns02,
+  GitBranch01,
+  LayersThree01,
+  Sliders02,
+  LayoutAlt03,
+  Link01,
+  Truck01,
+  ShieldTick,
+  Ruler,
+  Scale01,
+  Repeat01,
+  Snowflake01,
+  Compass01,
+  Box,
+  Dataflow02,
+  Zap,
+} from '@untitledui/icons';
 import type { ResolvedClue } from '@/domain/clues/clue.types';
 import { motionEase } from '@/lib/motion';
 
 type CluePagesProps = {
   clues: ResolvedClue[];
-  pageSize: number;
   freshKey: string | null;
 };
 
@@ -108,7 +136,7 @@ function ClueHelp({ label, children }: { label: string; children: string }) {
             setPinned(true);
           }
         }}
-        className="text-chalk-500 hover:text-flame-400 focus-visible:outline-flame-500 inline-flex size-4 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1"
+        className="text-sky-400 hover:text-white focus-visible:outline-flame-500 inline-flex size-4 items-center justify-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-1"
       >
         <InfoCircle className="size-3.5" />
       </button>
@@ -119,7 +147,7 @@ function ClueHelp({ label, children }: { label: string; children: string }) {
             ref={tooltipRef}
             id={tooltipId}
             role="tooltip"
-            className="border-ink-600 bg-ink-950 text-chalk-300 shadow-hard-sm pointer-events-none fixed z-[60] w-48 -translate-x-1/2 border-2 px-3 py-2 text-[0.7rem] leading-relaxed font-normal tracking-normal normal-case"
+            className="border-[#4a4665] rounded-lg bg-[#17172a] text-chalk-100 shadow-xl pointer-events-none fixed z-[60] w-48 -translate-x-1/2 border px-3 py-2 text-xs leading-relaxed font-normal tracking-normal normal-case"
           >
             {children}
           </span>,
@@ -129,53 +157,78 @@ function ClueHelp({ label, children }: { label: string; children: string }) {
   );
 }
 
-function ClueCell({ clue, fresh, width }: { clue: ResolvedClue; fresh: boolean; width: string }) {
+const CLUE_ICONS: Record<ResolvedClue['key'], typeof Calendar> = {
+  year: Calendar,
+  price: Coins01,
+  fuel: Droplets01,
+  power: Zap,
+  origin: Globe01,
+  torque: Speedometer01,
+  displacement: Settings02,
+  engineCode: Code01,
+  aspiration: Wind01,
+  transmission: GitBranch01,
+  drivetrain: Dataflow02,
+  bodyType: Car01,
+  valves: Sliders02,
+  doors: LayoutAlt03,
+  cylinders: Columns02,
+  style: Compass01,
+  engineCycle: Repeat01,
+  cooling: Snowflake01,
+  finalDrive: Link01,
+  weight: Scale01,
+  seatHeight: Ruler,
+  abs: ShieldTick,
+  axles: LayersThree01,
+  gvwr: Scale01,
+  gcwr: Box,
+  cabin: Truck01,
+};
+
+function ClueCell({ clue, fresh, wide }: { clue: ResolvedClue; fresh: boolean; wide: boolean }) {
+  const Icon = CLUE_ICONS[clue.key];
+  const [value, month] = clue.key === 'price' ? clue.value.split(' · ') : [clue.value];
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.18, ease: motionEase }}
-      className={`min-w-0 min-h-10 py-0.5 ${
-        fresh ? 'border-flame-500 border-l-[3px] pl-3' : 'border-ink-700 border-l-[3px] pl-3'
-      } ${width}`}
+      className={`clue-cell ${wide ? 'col-span-2' : ''}`}
+      data-fresh={fresh}
     >
-      <dt className="text-chalk-300 font-display flex items-center gap-1 text-[0.6rem] leading-tight tracking-[0.14em] uppercase">
+      <dt className="text-chalk-300 flex items-center gap-1.5 text-xs">
+        <Icon aria-hidden className="size-4 shrink-0 text-sky-400" />
         <span>{clue.label}</span>
         {clue.help && <ClueHelp label={clue.label}>{clue.help}</ClueHelp>}
       </dt>
-      <dd
-        className={
-          fresh
-            ? 'text-flame-400 font-display text-base leading-tight font-bold tabular-nums'
-            : 'text-chalk-100 font-display text-base leading-tight font-bold tabular-nums'
-        }
-      >
-        {clue.value}
+      <dd className="mt-1 font-bold leading-tight tabular-nums">
+        {value}
+        {month && (
+          <span className="text-chalk-300 inline-block text-xs font-normal ml-1">({month})</span>
+        )}
       </dd>
     </motion.div>
   );
 }
 
-function clueWidth(clue: ResolvedClue, pageIndex: number, pageLength: number): string {
-  if (clue.key === 'cabin' && clue.value.length > 36) {
-    return 'col-span-full col-start-auto md:col-span-2';
-  }
-
-  const lastOnPage = pageIndex === pageLength - 1;
-  return [
-    lastOnPage && pageLength % 2 === 1 ? 'col-span-2' : 'col-span-1',
-    lastOnPage && pageLength % 3 === 1
-      ? 'sm:col-start-2 sm:col-span-1'
-      : 'sm:col-start-auto sm:col-span-1',
-    'md:col-start-auto md:col-span-1',
-  ].join(' ');
+function getPageSize() {
+  if (window.innerWidth < 768 || window.innerHeight < 750) return 6;
+  if (window.innerHeight < 825) return 8;
+  if (window.innerHeight < 900) return 10;
+  return 12;
 }
 
-export function CluePages({ clues, pageSize, freshKey }: CluePagesProps) {
+function subscribeToResize(onChange: () => void) {
+  window.addEventListener('resize', onChange);
+  return () => window.removeEventListener('resize', onChange);
+}
+
+export function CluePages({ clues, freshKey }: CluePagesProps) {
+  const pageSize = useSyncExternalStore(subscribeToResize, getPageSize);
   const trackRef = useRef<HTMLDivElement>(null);
-  const pageRefs = useRef<(HTMLDListElement | null)[]>([]);
+
   const [page, setPage] = useState(0);
-  const [trackHeight, setTrackHeight] = useState<number | null>(null);
 
   const pages: ResolvedClue[][] = [];
 
@@ -183,94 +236,48 @@ export function CluePages({ clues, pageSize, freshKey }: CluePagesProps) {
     pages.push(clues.slice(index, index + pageSize));
   }
 
-  const previousCount = useRef(pages.length);
-
   useLayoutEffect(() => {
-    const pageElements = pageRefs.current
-      .slice(0, pages.length)
-      .filter((element) => element !== null);
-
-    if (pageElements.length === 0) {
-      setTrackHeight(null);
-      return;
-    }
-
-    function updateHeight() {
-      if (globalThis.matchMedia('(min-width: 768px)').matches) {
-        setTrackHeight(null);
-        return;
-      }
-
-      setTrackHeight(Math.max(...pageElements.map((element) => element.offsetHeight)));
-    }
-
-    updateHeight();
-    const observer = new ResizeObserver(updateHeight);
-    pageElements.forEach((element) => observer.observe(element));
-
-    return () => observer.disconnect();
-  }, [pages.length]);
-
-  useEffect(() => {
-    if (pages.length === previousCount.current) {
-      return;
-    }
-
-    previousCount.current = pages.length;
-
     const track = trackRef.current;
-
-    if (track && globalThis.matchMedia('(max-width: 767px)').matches) {
-      track.scrollTo({ left: track.scrollWidth, behavior: 'smooth' });
+    if (freshKey && track && clues.length > pageSize) {
+      track.scrollLeft = track.scrollWidth;
     }
-  }, [pages.length]);
-
-  function onScroll() {
-    const track = trackRef.current;
-
-    if (!track || track.clientWidth === 0) {
-      return;
-    }
-
-    setPage(Math.round(track.scrollLeft / track.clientWidth));
-  }
+  }, [freshKey, pageSize, clues.length]);
 
   function goTo(index: number) {
     const track = trackRef.current;
-
-    if (!track) {
-      return;
+    if (track) {
+      const target = track.children.item(index);
+      if (target instanceof HTMLElement) {
+        track.scrollTo({ left: target.offsetLeft, behavior: 'smooth' });
+      }
     }
-
-    track.scrollTo({ left: index * track.clientWidth, behavior: 'smooth' });
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div>
       <div
         ref={trackRef}
-        onScroll={onScroll}
-        style={
-          {
-            '--clue-track-height': trackHeight === null ? 'auto' : `${trackHeight}px`,
-          } as CSSProperties
-        }
-        className="scrollbar-hide flex snap-x snap-mandatory items-start overflow-x-auto overscroll-x-contain [height:var(--clue-track-height)] md:grid md:h-auto md:auto-rows-min md:grid-cols-3 lg:grid-cols-4 md:gap-x-3 md:gap-y-4 md:overflow-visible"
+        onScroll={({ currentTarget }) => {
+          if (currentTarget.clientWidth) {
+            const range = currentTarget.scrollWidth - currentTarget.clientWidth;
+            setPage(
+              range > 0 ? Math.round((currentTarget.scrollLeft / range) * (pages.length - 1)) : 0,
+            );
+          }
+        }}
+        className="scrollbar-hide relative grid gap-3 snap-x snap-mandatory auto-cols-[100%] grid-flow-col items-start overflow-x-auto overscroll-x-contain"
       >
         {pages.map((entries, index) => (
           <dl
             key={entries[0]?.key ?? index}
-            ref={(element) => {
-              pageRefs.current[index] = element;
-            }}
-            className="grid w-full shrink-0 snap-start auto-rows-min content-start grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:contents"
+            className="grid snap-start grid-cols-2 gap-2 md:gap-2.5"
           >
             {entries.map((clue, entryIndex) => (
               <ClueCell
                 key={clue.key}
                 clue={clue}
                 fresh={clue.key === freshKey}
-                width={clueWidth(clue, entryIndex, entries.length)}
+                wide={entryIndex === entries.length - 1 && entries.length % 2 === 1}
               />
             ))}
           </dl>
@@ -278,27 +285,35 @@ export function CluePages({ clues, pageSize, freshKey }: CluePagesProps) {
       </div>
 
       {pages.length > 1 && (
-        <div className="flex items-center justify-center gap-2 md:hidden">
+        <nav aria-label="Páginas de pistas" className="clue-navigation">
+          <button
+            type="button"
+            onClick={() => goTo(page - 1)}
+            disabled={page === 0}
+            aria-label="Página anterior de pistas"
+          >
+            <ChevronLeft className="size-5" />
+          </button>
           {pages.map((entries, index) => (
             <button
               key={entries[0]?.key ?? index}
               type="button"
               onClick={() => goTo(index)}
-              aria-label={`Bloco ${index + 1}`}
-              aria-current={index === page}
-              className="focus-visible:outline-flame-400 flex min-h-11 min-w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2"
+              aria-label={`Página ${index + 1} de pistas`}
+              aria-current={index === page ? 'page' : undefined}
             >
-              <span
-                aria-hidden
-                className={
-                  index === page
-                    ? 'bg-flame-500 h-1.5 w-6 transition-all'
-                    : 'bg-ink-600 h-1.5 w-1.5 transition-all'
-                }
-              />
+              {index + 1}
             </button>
           ))}
-        </div>
+          <button
+            type="button"
+            onClick={() => goTo(page + 1)}
+            disabled={page >= pages.length - 1}
+            aria-label="Página seguinte de pistas"
+          >
+            <ChevronRight className="size-5" />
+          </button>
+        </nav>
       )}
     </div>
   );

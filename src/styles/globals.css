@@ -48,11 +48,18 @@ body {
   margin: 0;
   color: var(--color-chalk-100);
   --color-chalk-300: #c0bfd5;
+  --page-end: #0b0b13;
   background:
     radial-gradient(ellipse 65% 50% at 50% 36%, #442e767a, transparent),
-    linear-gradient(180deg, #100f1c, #0b0b13) #100f1c;
+    linear-gradient(180deg, #100f1c, var(--page-end)) var(--page-end);
   background-attachment: fixed;
   min-height: 100dvh;
+}
+
+@media (width < 48rem) {
+  body {
+    --page-end: #000;
+  }
 }
 
 ::selection {

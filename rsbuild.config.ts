@@ -43,12 +43,15 @@ export default defineConfig({
     meta: {
       viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
       description: 'Descubra carros, caminhões e motos a partir de pistas progressivas.',
-      'theme-color': '#100f1c',
+      'theme-color': '#000000',
     },
     tags: [
       { tag: 'link', attrs: { rel: 'manifest', href: 'manifest.webmanifest' } },
-      { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: 'icon.svg?v=2' } },
-      { tag: 'link', attrs: { rel: 'apple-touch-icon', href: 'apple-touch-icon.png' } },
+      { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: 'icon.svg?v=3' } },
+      {
+        tag: 'link',
+        attrs: { rel: 'apple-touch-icon', href: 'apple-touch-icon.png?v=3', sizes: '180x180' },
+      },
     ],
   },
   server: {
